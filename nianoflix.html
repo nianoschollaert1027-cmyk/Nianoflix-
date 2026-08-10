@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NianoFlix</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0f;color:#fff;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(11,11,15,.95);display:flex;align-items:center;gap:18px;padding:16px 22px}
+.logo{font-size:25px;font-weight:900;color:#e50914}.search{margin-left:auto;background:#19191f;border:1px solid #333;border-radius:8px;padding:10px 12px;color:#fff;width:180px}
+main{padding:22px;max-width:1100px;margin:auto}.hero{background:linear-gradient(90deg,#19191f,#14141a);border-radius:18px;padding:34px 25px;margin-bottom:28px}
+.hero h1{font-size:42px;margin:0 0 8px}.hero p{color:#bbb;max-width:550px}.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:bold;cursor:pointer}.watch{background:#fff;color:#000}.add{background:#e50914;color:#fff;margin-left:8px}
+h2{margin-top:28px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{background:#17171d;border-radius:12px;overflow:hidden}.poster{height:215px;background:linear-gradient(135deg,#25252d,#101014);display:flex;align-items:center;justify-content:center;font-size:42px}
+.info{padding:11px}.title{font-weight:700}.muted{color:#999;font-size:13px;margin-top:4px}
+.empty{color:#999;padding:30px 0}.small{font-size:12px;color:#777;margin-top:25px}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">NIANOFLIX</div><input id="search" class="search" placeholder="🔍 Zoeken..."></header>
+<main>
+<section class="hero">
+<h1>Welkom bij NianoFlix 🎬</h1>
+<p>Jouw eigen streamingplek voor de films die jij maakt.</p>
+<button class="btn watch" onclick="document.getElementById('movies').scrollIntoView()">▶ Bekijken</button>
+<label class="btn add" for="file">＋ Mijn film toevoegen</label>
+<input id="file" type="file" accept="video/*">
+</section>
+<h2>Mijn films</h2>
+<div id="movies" class="grid"></div>
+<p class="small">Tip: films die je toevoegt blijven in deze browser opgeslagen zolang de browser de gegevens bewaart.</p>
+</main>
+<script>
+const movies=document.getElementById('movies'), search=document.getElementById('search'), file=document.getElementById('file');
+let list=JSON.parse(localStorage.getItem('nianoflix_titles')||'[]');
+function render(q=''){
+ movies.innerHTML='';
+ const filtered=list.filter(x=>x.name.toLowerCase().includes(q.toLowerCase()));
+ if(!filtered.length){movies.innerHTML='<div class="empty">Nog geen films. Voeg je eerste eigen film toe! 🍿</div>';return}
+ filtered.forEach((x,i)=>{
+  const c=document.createElement('div'); c.className='card';
+  c.innerHTML=`<div class="poster">🎬</div><div class="info"><div class="title"></div><div class="muted">Mijn film</div></div>`;
+  c.querySelector('.title').textContent=x.name;
+  c.onclick=()=>alert('Je kunt "'+x.name+'" koppelen aan een echte videospeler zodra je je videobestand online hebt gezet.');
+  movies.appendChild(c);
+ });
+}
+file.onchange=()=>{if(!file.files[0])return; list.push({name:file.files[0].name.replace(/\.[^.]+$/,'')}); localStorage.setItem('nianoflix_titles',JSON.stringify(list)); render(search.value); file.value=''};
+search.oninput=()=>render(search.value); render();
+</script>
+</body>
+</html>
